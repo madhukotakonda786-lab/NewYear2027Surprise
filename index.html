@@ -6,23 +6,22 @@
 <meta name="theme-color" content="#071326">
 <title>12 Months • 12 Memories • New Year 2027 ✨</title>
 <style>
-:root{--gold:#f7d77a;--ink:#071326;--panel:#102747eF;--muted:#c5cede}
+:root{--gold:#f7d77a}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;overflow-x:hidden;color:#fff;font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at 50% 110%,#17345b 0,#091a34 48%,#030914 100%);display:grid;place-items:center;padding:22px 0}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:#fff;font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at 50% 110%,#17345b 0,#091a34 48%,#030914 100%);display:grid;place-items:center;padding:18px 0}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.card{position:relative;z-index:1;width:min(92vw,650px);max-height:calc(100vh - 32px);overflow-y:auto;padding:clamp(22px,5vw,42px);text-align:center;border:1px solid #e9c76b88;border-radius:26px;background:linear-gradient(145deg,#102747ee,#071326f5);box-shadow:0 20px 90px #0009,0 0 45px #e6b94b18;backdrop-filter:blur(8px);scrollbar-width:thin;scrollbar-color:#b99243 transparent}
+.card{position:relative;z-index:1;width:min(92vw,650px);max-height:calc(100vh - 28px);overflow-y:auto;padding:clamp(22px,5vw,42px);text-align:center;border:1px solid #e9c76b88;border-radius:26px;background:linear-gradient(145deg,#102747ee,#071326f5);box-shadow:0 20px 90px #0009,0 0 45px #e6b94b18;backdrop-filter:blur(8px);scrollbar-width:thin;scrollbar-color:#b99243 transparent}
 .eyebrow{letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font:600 10px/1.5 Arial,sans-serif}
 h1{margin:14px 0 10px;color:var(--gold);font-size:clamp(38px,9vw,64px);line-height:1.02;text-shadow:0 0 28px #f7d77a55}
 h2{color:var(--gold);font-size:clamp(27px,7vw,42px);margin:12px 0}
 .sub{color:#e7eaf2;font:15px/1.65 Arial,sans-serif}
 form{display:flex;gap:10px;margin:25px auto 0;max-width:440px;flex-wrap:wrap}
 input,textarea{width:100%;padding:15px 16px;border:1px solid #d8bd70;border-radius:12px;background:#fff;color:#182238;font:16px Arial,sans-serif;outline:none}
-input:focus,textarea:focus{box-shadow:0 0 0 3px #f7d77a44}
 button{border:0;border-radius:12px;padding:15px 20px;background:linear-gradient(135deg,#ffe9a2,#d5a63c);color:#17213a;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 7px 24px #d5a63c33}
 button:hover{filter:brightness(1.08);transform:translateY(-1px)}
 button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 .primary{width:100%;margin-top:14px}
-#journey,#final{display:none}
+#journey,#movie,#final{display:none}
 .progress-wrap{margin:18px 0 22px}
 .progress-label{display:flex;justify-content:space-between;color:#d7deea;font:12px Arial,sans-serif;margin-bottom:8px}
 .progress{height:7px;border-radius:99px;background:#ffffff20;overflow:hidden}
@@ -34,6 +33,16 @@ textarea{min-height:125px;resize:vertical;line-height:1.5}
 .actions{display:flex;gap:10px;margin-top:16px}
 .actions button{flex:1}
 .secondary{background:transparent;border:1px solid #d8bd70;color:var(--gold);box-shadow:none}
+#movie{min-height:390px;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.movie-stage{width:100%;min-height:285px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;border:1px solid #e9c76b66;border-radius:20px;background:radial-gradient(ellipse at 50% 30%,#28466a,#0a1930 72%);box-shadow:inset 0 0 55px #0005;transition:opacity .45s,transform .45s}
+.movie-stage.fade{opacity:0;transform:scale(.96) translateY(8px)}
+.movie-number{color:#d8bd70;font:11px Arial,sans-serif;letter-spacing:.3em}
+.movie-month{font-size:clamp(30px,8vw,48px);color:var(--gold);margin:16px 0;text-shadow:0 0 25px #f7d77a55}
+.movie-memory{font:clamp(16px,4vw,21px)/1.7 Arial,sans-serif;color:#fff;max-width:480px;overflow-wrap:anywhere;white-space:pre-wrap}
+.movie-controls{display:flex;gap:10px;width:100%}.movie-controls button{flex:1}
+.movie-track{width:100%;height:4px;background:#ffffff20;border-radius:9px;overflow:hidden}
+.movie-track span{display:block;width:0;height:100%;background:var(--gold)}
+.movie-note{font:11px Arial,sans-serif;color:#b9c5d7}
 .memory-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0;text-align:left}
 .memory{padding:14px;border:1px solid #d8bd704d;border-radius:14px;background:linear-gradient(145deg,#1b3556,#0b1b32);animation:rise .65s both}
 .memory b{display:block;color:var(--gold);font:700 10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
@@ -43,7 +52,7 @@ textarea{min-height:125px;resize:vertical;line-height:1.5}
 .from{margin-top:24px;color:var(--gold);font:11px Arial,sans-serif;letter-spacing:.13em}
 footer{margin-top:22px;color:#aab7ca;font:10px Arial,sans-serif}
 @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-@media(max-width:480px){body{padding:12px 0}.card{width:94vw;max-height:calc(100dvh - 24px);padding:24px 18px;border-radius:20px}.memory-list{grid-template-columns:1fr}.actions{flex-direction:column}.actions button{width:100%}.question{font-size:16px}}
+@media(max-width:480px){body{padding:10px 0}.card{width:94vw;max-height:calc(100dvh - 20px);padding:24px 18px;border-radius:20px}.memory-list{grid-template-columns:1fr}.actions,.movie-controls{flex-direction:column}.actions button,.movie-controls button{width:100%}.question{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -54,29 +63,24 @@ footer{margin-top:22px;color:#aab7ca;font:10px Arial,sans-serif}
  <section id="entry">
   <h1>Welcome 2027</h1>
   <p class="sub">Before the new year begins, let's look back at the little moments that made your 2026 special. Enter your name to start your memory journey. ✨</p>
-  <form id="nameForm">
-   <input id="name" maxlength="40" autocomplete="given-name" placeholder="Enter your name" aria-label="Your name" required>
-   <button class="primary" type="submit">START MY MEMORY JOURNEY ✨</button>
-  </form>
+  <form id="nameForm"><input id="name" maxlength="40" autocomplete="given-name" placeholder="Enter your name" aria-label="Your name" required><button class="primary" type="submit">START MY MEMORY JOURNEY ✨</button></form>
  </section>
  <section id="journey" aria-live="polite">
-  <div class="progress-wrap">
-   <div class="progress-label"><span id="stepLabel">MEMORY 1 OF 12</span><span id="percent">8%</span></div>
-   <div class="progress"><span id="bar"></span></div>
-  </div>
-  <div class="month" id="month"></div>
-  <div class="question" id="question"></div>
+  <div class="progress-wrap"><div class="progress-label"><span id="stepLabel">MEMORY 1 OF 12</span><span id="percent">8%</span></div><div class="progress"><span id="bar"></span></div></div>
+  <div class="month" id="month"></div><div class="question" id="question"></div>
   <textarea id="answer" maxlength="500" placeholder="Write your memory here..." aria-label="Your monthly memory"></textarea>
   <p class="hint">Your answer stays in this browser while you complete the journey. Up to 500 characters.</p>
-  <div class="actions">
-   <button class="secondary" id="back" type="button">← Previous</button>
-   <button id="next" type="button">Save & Continue →</button>
-  </div>
+  <div class="actions"><button class="secondary" id="back" type="button">← Previous</button><button id="next" type="button">Save & Continue →</button></div>
+ </section>
+ <section id="movie" aria-live="polite">
+  <div class="eyebrow">Your personal 2026 memory movie</div>
+  <div class="movie-stage" id="movieStage"><div class="movie-number" id="movieNumber">MEMORY 01 / 12</div><div class="movie-month" id="movieMonth">JANUARY</div><div class="movie-memory" id="movieMemory"></div></div>
+  <div class="movie-track"><span id="movieTrack"></span></div>
+  <div class="movie-note">Reliving your year, one beautiful memory at a time</div>
+  <div class="movie-controls"><button class="secondary" id="pauseMovie" type="button">Pause</button><button id="skipMovie" type="button">Skip to fireworks 🎆</button></div>
  </section>
  <section id="final">
-  <div class="eyebrow">Your 2026, remembered</div>
-  <h1>Happy New Year<br>2027!</h1>
-  <h2 id="finalName"></h2>
+  <div class="eyebrow">Your 2026, remembered</div><h1>Happy New Year<br>2027!</h1><h2 id="finalName"></h2>
   <p class="final-message">Twelve months. Twelve memories. A thousand reasons to be grateful. May the beautiful moments behind you become the strength and inspiration for an even brighter year ahead. ❤️</p>
   <div class="memory-list" id="memoryList"></div>
   <p class="final-message">May 2027 bring you fresh hope, good health, laughter, love and success. Keep making memories!</p>
@@ -86,34 +90,21 @@ footer{margin-top:22px;color:#aab7ca;font:10px Arial,sans-serif}
  <footer>✨ Your memories make your story. Your story makes your year. ✨</footer>
 </main>
 <script>
-const months=[
- ['January','What was your happiest moment in January 2026?'],
- ['February','Who made you smile the most in February?'],
- ['March','What new thing did you learn or try in March?'],
- ['April','What was one achievement or proud moment in April?'],
- ['May','Which day or experience in May would you love to relive?'],
- ['June','What challenge did you overcome in June?'],
- ['July','What made you laugh or feel truly happy in July?'],
- ['August','Who supported you or stood by you in August?'],
- ['September','What was your favourite experience in September?'],
- ['October','What were you most grateful for in October?'],
- ['November','What goal or dream did you work towards in November?'],
- ['December','What is the one December memory you want to carry into 2027?']
-];
-let current=0,person='',answers=Array(12).fill('');
+const months=[['January','What was your happiest moment in January 2026?'],['February','Who made you smile the most in February?'],['March','What new thing did you learn or try in March?'],['April','What was one achievement or proud moment in April?'],['May','Which day or experience in May would you love to relive?'],['June','What challenge did you overcome in June?'],['July','What made you laugh or feel truly happy in July?'],['August','Who supported you or stood by you in August?'],['September','What was your favourite experience in September?'],['October','What were you most grateful for in October?'],['November','What goal or dream did you work towards in November?'],['December','What is the one December memory you want to carry into 2027?']];
+let current=0,person='',answers=Array(12).fill(''),movieIndex=0,movieTimer=null,moviePaused=false;
 const $=id=>document.getElementById(id);
-function renderQuestion(){
- const [m,q]=months[current];$('month').textContent=m+' 2026';$('question').textContent=q;$('answer').value=answers[current];$('stepLabel').textContent='MEMORY '+(current+1)+' OF 12';$('percent').textContent=Math.round((current+1)/12*100)+'%';$('bar').style.width=((current+1)/12*100)+'%';$('back').disabled=current===0;$('next').textContent=current===11?'Finish & reveal my memories 🎆':'Save & Continue →';$('answer').focus({preventScroll:true});
-}
-$('nameForm').addEventListener('submit',e=>{e.preventDefault();person=$('name').value.trim();if(!person)return;$('entry').style.display='none';$('journey').style.display='block';renderQuestion()});
+function renderQuestion(){const [m,q]=months[current];$('month').textContent=m+' 2026';$('question').textContent=q;$('answer').value=answers[current];$('stepLabel').textContent='MEMORY '+(current+1)+' OF 12';$('percent').textContent=Math.round((current+1)/12*100)+'%';$('bar').style.width=((current+1)/12*100)+'%';$('back').disabled=current===0;$('next').textContent=current===11?'Create my 2026 memory movie 🎬':'Save & Continue →';}
+$('nameForm').addEventListener('submit',e=>{e.preventDefault();person=$('name').value.trim();if(!person)return;$('entry').style.display='none';$('journey').style.display='block';renderQuestion();$('answer').focus()});
 $('back').addEventListener('click',()=>{answers[current]=$('answer').value.trim();if(current>0){current--;renderQuestion()}});
-$('next').addEventListener('click',()=>{const value=$('answer').value.trim();if(!value){$('answer').focus();$('answer').setCustomValidity('Please add a memory before continuing.');$('answer').reportValidity();$('answer').setCustomValidity('');return}answers[current]=value;if(current<11){current++;renderQuestion()}else showFinal()});
-function showFinal(){
- $('journey').style.display='none';$('final').style.display='block';$('finalName').textContent='Dear '+person+' ❤️';$('memoryList').replaceChildren();
- months.forEach(([month],i)=>{const card=document.createElement('article');card.className='memory';const label=document.createElement('b');label.textContent=month+' 2026';const p=document.createElement('p');p.textContent=answers[i];card.append(label,p);$('memoryList').append(card)});
- for(let i=0;i<14;i++)setTimeout(launch,i*140);$('final').scrollIntoView({block:'start',behavior:'smooth'});
-}
-$('restart').addEventListener('click',()=>{current=0;person='';answers=Array(12).fill('');$('final').style.display='none';$('entry').style.display='block';$('name').value='';$('name').focus();$('final').scrollIntoView({block:'start'})});
+$('next').addEventListener('click',()=>{const value=$('answer').value.trim();if(!value){$('answer').focus();$('answer').setCustomValidity('Please add a memory before continuing.');$('answer').reportValidity();$('answer').setCustomValidity('');return}answers[current]=value;if(current<11){current++;renderQuestion()}else startMovie()});
+function startMovie(){current=0;movieIndex=0;moviePaused=false;$('pauseMovie').textContent='Pause';$('journey').style.display='none';$('movie').style.display='flex';$('movieStage').classList.remove('fade');showMovieFrame();movieTimer=setInterval(advanceMovie,2600)}
+function showMovieFrame(){const [month]=months[movieIndex];$('movieNumber').textContent='MEMORY '+String(movieIndex+1).padStart(2,'0')+' / 12';$('movieMonth').textContent=month.toUpperCase()+' 2026';$('movieMemory').textContent='“'+answers[movieIndex]+'”';$('movieTrack').style.width=((movieIndex+1)/12*100)+'%'}
+function advanceMovie(){if(moviePaused)return;if(movieIndex>=11){finishMovie();return}$('movieStage').classList.add('fade');setTimeout(()=>{if($('movie').style.display==='none')return;movieIndex++;showMovieFrame();$('movieStage').classList.remove('fade')},420);if(movieIndex===11)setTimeout(finishMovie,2200)}
+function finishMovie(){if(movieTimer){clearInterval(movieTimer);movieTimer=null}showFinal()}
+$('pauseMovie').addEventListener('click',()=>{moviePaused=!moviePaused;$('pauseMovie').textContent=moviePaused?'Resume':'Pause'});
+$('skipMovie').addEventListener('click',finishMovie);
+function showFinal(){$('movie').style.display='none';$('final').style.display='block';$('finalName').textContent='Dear '+person+' ❤️';$('memoryList').replaceChildren();months.forEach(([month],i)=>{const card=document.createElement('article');card.className='memory';const label=document.createElement('b');label.textContent=month+' 2026';const p=document.createElement('p');p.textContent=answers[i];card.append(label,p);$('memoryList').append(card)});for(let i=0;i<18;i++)setTimeout(launch,i*130);$('final').scrollIntoView({block:'start',behavior:'smooth'})}
+$('restart').addEventListener('click',()=>{if(movieTimer)clearInterval(movieTimer);movieTimer=null;current=0;movieIndex=0;person='';answers=Array(12).fill('');$('final').style.display='none';$('movie').style.display='none';$('entry').style.display='block';$('name').value='';$('name').focus()});
 const canvas=$('sky'),ctx=canvas.getContext('2d');let W,H,rockets=[],particles=[];
 function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight}
 addEventListener('resize',resize);resize();
