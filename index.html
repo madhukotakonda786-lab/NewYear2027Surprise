@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071326">
+<title>New Year 2027 Surprise ✨</title>
+<style>
+:root{--gold:#f7d77a;--cream:#fff7df}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;overflow:hidden;color:#fff;font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at 50% 110%,#17345b 0,#091a34 48%,#030914 100%);display:grid;place-items:center}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.card{position:relative;z-index:1;width:min(92vw,560px);padding:clamp(26px,6vw,48px);text-align:center;border:1px solid #e9c76b88;border-radius:26px;background:linear-gradient(145deg,#102747dd,#071326eF);box-shadow:0 20px 90px #0009,0 0 45px #e6b94b18;backdrop-filter:blur(8px)}
+.eyebrow{letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font:600 11px Arial,sans-serif}
+h1{margin:14px 0 10px;color:var(--gold);font-size:clamp(38px,9vw,64px);line-height:1.02;text-shadow:0 0 28px #f7d77a55}
+.sub{color:#e7eaf2;font:15px/1.6 Arial,sans-serif}
+form{display:flex;gap:10px;margin:28px auto 0;max-width:420px;flex-wrap:wrap}
+input{flex:1;min-width:160px;padding:15px 16px;border:1px solid #d8bd70;border-radius:12px;background:#fff;color:#182238;font-size:16px;outline:none}
+button{border:0;border-radius:12px;padding:15px 20px;background:linear-gradient(135deg,#ffe9a2,#d5a63c);color:#17213a;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 7px 24px #d5a63c33}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+#surprise{display:none;animation:rise .9s ease both}
+#surprise h2{font-size:clamp(32px,8vw,54px);color:var(--gold);margin:12px 0;text-shadow:0 0 25px #f7d77a66}
+#friend{overflow-wrap:anywhere}
+.message{font:16px/1.8 Arial,sans-serif;color:#f5f1e5}
+.from{margin-top:25px;color:var(--gold);font:12px Arial,sans-serif;letter-spacing:.12em}
+.again{margin-top:20px;background:transparent;border:1px solid #d8bd70;color:var(--gold);box-shadow:none}
+footer{margin-top:25px;color:#aab7ca;font:11px Arial,sans-serif}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:430px){form{flex-direction:column}button{width:100%}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="card">
+ <div class="eyebrow">A little surprise, just for you</div>
+ <section id="entry">
+  <h1>Welcome 2027</h1>
+  <p class="sub">A brand-new year is here. Enter your name to unlock your wishes! ✨</p>
+  <form id="wishForm">
+   <input id="name" maxlength="40" autocomplete="given-name" placeholder="Enter your name" aria-label="Your name" required>
+   <button type="submit">REVEAL MY SURPRISE ✨</button>
+  </form>
+ </section>
+ <section id="surprise" aria-live="polite">
+  <div class="eyebrow">A special wish for</div>
+  <h2 id="friend"></h2>
+  <h1>Happy New Year<br>2027!</h1>
+  <p class="message">May this year bring you happiness, good health, wonderful memories and success in everything you do. May every new day give you a reason to smile. ❤️</p>
+  <div class="from">WISHING YOU A BRIGHT & BEAUTIFUL YEAR</div>
+  <button class="again" id="again" type="button">Make another wish</button>
+ </section>
+ <footer>✨ New beginnings • New hopes • New memories ✨</footer>
+</main>
+<script>
+const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
+let W,H,rockets=[],particles=[];
+function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight}
+addEventListener('resize',resize);resize();
+function burst(x,y){const hue=35+Math.random()*35;for(let i=0;i<75;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:55+Math.random()*30,hue})}}
+function launch(){rockets.push({x:Math.random()*W,y:H+5,vx:(Math.random()-.5)*2,vy:-5-Math.random()*3,target:80+Math.random()*H*.48})}
+setInterval(launch,850);
+function frame(){ctx.clearRect(0,0,W,H);if(Math.random()<.025)launch();rockets=rockets.filter(r=>r.y>r.target);for(const r of rockets){r.x+=r.vx;r.y+=r.vy;ctx.fillStyle='#ffe6a0';ctx.beginPath();ctx.arc(r.x,r.y,2,0,Math.PI*2);ctx.fill();if(r.y<=r.target){burst(r.x,r.y);r.y=-10}}
+particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.99;p.life--;ctx.globalAlpha=Math.max(0,p.life/80);ctx.fillStyle='hsl('+p.hue+' 95% 68%)';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(frame)}frame();
+document.getElementById('wishForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('name').value.trim();if(!name)return;document.getElementById('friend').textContent='Dear '+name+' ❤️';document.getElementById('entry').style.display='none';document.getElementById('surprise').style.display='block';for(let i=0;i<7;i++)setTimeout(launch,i*180)});
+document.getElementById('again').addEventListener('click',()=>{document.getElementById('surprise').style.display='none';document.getElementById('entry').style.display='block';document.getElementById('name').value='';document.getElementById('name').focus()});
+</script>
+</body>
+</html>
