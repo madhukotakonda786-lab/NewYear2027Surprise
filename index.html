@@ -29,6 +29,7 @@ button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 .month{font:700 12px Arial,sans-serif;letter-spacing:.2em;color:#f7d77a;text-transform:uppercase}
 .question{font:18px/1.5 Arial,sans-serif;color:#fff;margin:18px 0 15px}
 textarea{min-height:125px;resize:vertical;line-height:1.5}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0;text-align:left}.memory-choice{min-height:82px;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #d8bd7066;border-radius:15px;background:linear-gradient(145deg,#19385c,#0a1b32);color:#fff;text-align:left;font:600 13px/1.4 Arial,sans-serif;animation:choicePop .45s both;transition:transform .2s,border-color .2s}.memory-choice:hover{transform:translateY(-3px);border-color:#ffe9a2}.memory-choice.selected{border:2px solid #ffe9a2;background:linear-gradient(145deg,#705522,#263b55);box-shadow:0 0 22px #f7d77a55}.choice-emoji{font-size:27px;flex:0 0 32px;animation:emojiFloat 2.5s ease-in-out infinite}@keyframes choicePop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes emojiFloat{50%{transform:translateY(-4px) rotate(5deg)}}
 .hint{font:12px/1.5 Arial,sans-serif;color:#b9c5d7;margin:9px 0}
 .actions{display:flex;gap:10px;margin-top:16px}
 .actions button{flex:1}
@@ -53,7 +54,7 @@ textarea{min-height:125px;resize:vertical;line-height:1.5}
 .share-status{min-height:18px;color:#dce6f5;font:12px/1.5 Arial,sans-serif;margin:10px 0}
 footer{margin-top:22px;color:#aab7ca;font:10px Arial,sans-serif}
 @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-@media(max-width:480px){body{padding:10px 0}.card{width:94vw;max-height:calc(100dvh - 20px);padding:24px 18px;border-radius:20px}.memory-list{grid-template-columns:1fr}.actions,.movie-controls{flex-direction:column}.actions button,.movie-controls button{width:100%}.question{font-size:16px}}
+@media(max-width:480px){body{padding:10px 0}.card{width:94vw;max-height:calc(100dvh - 20px);padding:24px 18px;border-radius:20px}.memory-list{grid-template-columns:1fr}.choice-grid{grid-template-columns:1fr}.actions,.movie-controls{flex-direction:column}.actions button,.movie-controls button{width:100%}.question{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -69,8 +70,8 @@ footer{margin-top:22px;color:#aab7ca;font:10px Arial,sans-serif}
  <section id="journey" aria-live="polite">
   <div class="progress-wrap"><div class="progress-label"><span id="stepLabel">MEMORY 1 OF 12</span><span id="percent">8%</span></div><div class="progress"><span id="bar"></span></div></div>
   <div class="month" id="month"></div><div class="question" id="question"></div>
-  <textarea id="answer" maxlength="500" placeholder="Write your memory here..." aria-label="Your monthly memory"></textarea>
-  <p class="hint">Your answer stays in this browser while you complete the journey. Up to 500 characters.</p>
+  <div class="choice-grid" id="choiceGrid" role="group" aria-label="Choose one memory"></div>
+  <p class="hint">Choose exactly one animated memory for this month. You can change it before continuing.</p>
   <div class="actions"><button class="secondary" id="back" type="button">← Previous</button><button id="next" type="button">Save & Continue →</button></div>
  </section>
  <section id="movie" aria-live="polite">
@@ -94,12 +95,25 @@ footer{margin-top:22px;color:#aab7ca;font:10px Arial,sans-serif}
 const months=[['January','What was your happiest moment in January 2026?'],['February','Who made you smile the most in February?'],['March','What new thing did you learn or try in March?'],['April','What was one achievement or proud moment in April?'],['May','Which day or experience in May would you love to relive?'],['June','What challenge did you overcome in June?'],['July','What made you laugh or feel truly happy in July?'],['August','Who supported you or stood by you in August?'],['September','What was your favourite experience in September?'],['October','What were you most grateful for in October?'],['November','What goal or dream did you work towards in November?'],['December','What is the one December memory you want to carry into 2027?']];
 let current=0,person='',answers=Array(12).fill(''),movieIndex=0,movieTimer=null,moviePaused=false;
 const $=id=>document.getElementById(id);
-function renderQuestion(){const [m,q]=months[current];$('month').textContent=m+' 2026';$('question').textContent=q;$('answer').value=answers[current];$('stepLabel').textContent='MEMORY '+(current+1)+' OF 12';$('percent').textContent=Math.round((current+1)/12*100)+'%';$('bar').style.width=((current+1)/12*100)+'%';$('back').disabled=current===0;$('next').textContent=current===11?'Create my 2026 memory movie 🎬':'Save & Continue →';}
+const memoryChoices = [
+[['👨‍👩‍👧‍👦','Happy family moment'],['🎂','Birthday celebration'],['✈️','Memorable trip'],['🥰','Meeting someone special'],['🏆','Proud achievement'],['🤝','Making a new friend'],['🎁','Lovely surprise'],['🌅','Peaceful new beginning']],
+[['💌','Sweet message or call'],['❤️','Romantic moment'],['👯','Time with best friends'],['🎉','Fun celebration'],['🌹','Thoughtful gesture'],['🍫','Lovely gift'],['😊','Someone made me smile'],['📸','Photo to remember']],
+[['📚','Learning a new skill'],['🎨','Trying a creative hobby'],['💻','Learning new technology'],['🚴','Trying a new activity'],['🍳','Cooking something new'],['🗣️','Learning a language'],['🧭','Exploring a new place'],['💡','An inspiring new idea']],
+[['🎓','Completing a course'],['🏅','Receiving recognition'],['💼','Career milestone'],['📈','Progress at work'],['🏡','Personal milestone'],['💪','Fitness achievement'],['🎤','Successful performance'],['🌟','Doing something brave']],
+[['🏖️','Relaxing holiday'],['🚗','Memorable road trip'],['🌄','Beautiful sunrise'],['🎶','Concert or music event'],['🍽️','Special meal'],['👨‍👩‍👧','Family gathering'],['🎡','Fun day out'],['📷','Day worth capturing']],
+[['🦁','Overcoming a fear'],['💪','Staying strong'],['🧠','Learning from a setback'],['🩹','Recovering and moving forward'],['🛤️','Finding a new direction'],['🤗','Getting support'],['🏁','Finishing a difficult task'],['🌈','Fresh start after a challenge']],
+[['😂','Laughing with friends'],['🎮','Playing games together'],['🎬','Watching a favourite movie'],['🎤','Singing or dancing'],['🐾','Cute pet moment'],['🍦','A happy little treat'],['🎊','Joyful celebration'],['☀️','Carefree summer day']],
+[['🫶','Friend stood by me'],['🏠','Family supported me'],['💬','Someone listened'],['🙏','Kind person helped me'],['🤝','Colleague helped me'],['❤️','Someone showed love'],['🌻','Mentor encouraged me'],['🕊️','Finding support and peace']],
+[['🧳','Memorable journey'],['🌊','Beautiful nature escape'],['🎉','Special event'],['🍂','Lovely seasonal day'],['👥','Reconnecting with someone'],['📷','Favourite photo moment'],['🏙️','Discovering somewhere new'],['💫','Unexpected adventure']],
+[['🙏','Thankful for family'],['❤️','Love and friendship'],['🏡','Safe and happy home'],['🌱','Personal growth'],['💼','Work and opportunities'],['🌤️','Good days and new hope'],['🤗','Someone’s kindness'],['✨','Small everyday blessings']],
+[['🎯','Working towards a big goal'],['📖','Studying and learning'],['💰','Building financial stability'],['💼','Growing in my career'],['🏃','Improving my health'],['🌍','Planning an adventure'],['🚀','Starting a new project'],['🧗','Becoming more confident']],
+[['🎄','Festive family gathering'],['🎁','Thoughtful gifts'],['🎆','Year-end celebration'],['❤️','Moment with loved ones'],['🕯️','Peaceful evening'],['📸','Favourite December photo'],['🥳','Celebrating a personal win'],['🌟','Memory to treasure']]
+];
+function renderQuestion(){const [m,q]=months[current];$('month').textContent=m+' 2026';$('question').textContent=q;$('stepLabel').textContent='MEMORY '+(current+1)+' OF 12';$('percent').textContent=Math.round((current+1)/12*100)+'%';$('bar').style.width=((current+1)/12*100)+'%';$('back').disabled=current===0;$('next').textContent=current===11?'Create my 2026 memory movie 🎬':'Save & Continue →';const grid=$('choiceGrid');grid.replaceChildren();memoryChoices[current].forEach(([emoji,label])=>{const b=document.createElement('button');b.type='button';b.className='memory-choice'+(answers[current]===label?' selected':'');b.setAttribute('aria-pressed',answers[current]===label?'true':'false');const icon=document.createElement('span');icon.className='choice-emoji';icon.textContent=emoji;const txt=document.createElement('span');txt.textContent=label;b.append(icon,txt);b.addEventListener('click',()=>{answers[current]=label;renderQuestion()});grid.append(b)})}
 function startJourney(){person=$('name').value.trim();if(!person){$('name').focus();return}$('entry').style.display='none';$('journey').style.display='block';renderQuestion();$('answer').focus()}
-$('startJourney').addEventListener('click',startJourney);
 $('nameForm').addEventListener('submit',e=>{e.preventDefault();startJourney()});
-$('back').addEventListener('click',()=>{answers[current]=$('answer').value.trim();if(current>0){current--;renderQuestion()}});
-$('next').addEventListener('click',()=>{const value=$('answer').value.trim();if(!value){$('answer').focus();$('answer').setCustomValidity('Please add a memory before continuing.');$('answer').reportValidity();$('answer').setCustomValidity('');return}answers[current]=value;if(current<11){current++;renderQuestion()}else startMovie()});
+$('back').addEventListener('click',()=>{if(current>0){current--;renderQuestion()}});
+$('next').addEventListener('click',()=>{if(!answers[current]){alert('Please select one memory to continue.');return}if(current<11){current++;renderQuestion()}else startMovie()});
 function startMovie(){current=0;movieIndex=0;moviePaused=false;$('pauseMovie').textContent='Pause';$('journey').style.display='none';$('movie').style.display='flex';$('movieStage').classList.remove('fade');showMovieFrame();movieTimer=setInterval(advanceMovie,2600)}
 function showMovieFrame(){const [month]=months[movieIndex];$('movieNumber').textContent='MEMORY '+String(movieIndex+1).padStart(2,'0')+' / 12';$('movieMonth').textContent=month.toUpperCase()+' 2026';$('movieMemory').textContent='“'+answers[movieIndex]+'”';$('movieTrack').style.width=((movieIndex+1)/12*100)+'%'}
 function advanceMovie(){if(moviePaused)return;if(movieIndex>=11){finishMovie();return}$('movieStage').classList.add('fade');setTimeout(()=>{if($('movie').style.display==='none')return;movieIndex++;showMovieFrame();$('movieStage').classList.remove('fade')},420);if(movieIndex===11)setTimeout(finishMovie,2200)}
